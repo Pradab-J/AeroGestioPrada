@@ -36,7 +36,7 @@ jobs:
           cache: maven
 
       - name: Importar base de datos
-        run: mysql -h 127.0.0.1 -P 3306 -uroot -p2727 gestionaerolinea < src/test/resources/usuarios_pruebas.sql
+        run: mysql -h 127.0.0.1 -P 3306 -uroot -p2727 gestionaerolinea < src/resources/usuarios_pruebas.sql
 
       - name: Ejecutar pruebas JUnit
         env:
