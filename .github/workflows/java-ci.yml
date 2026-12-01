@@ -1,0 +1,46 @@
+
+name: Pruebas Automatizadas AeroGestion
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: 2727
+          MYSQL_DATABASE: gestionaerolinea
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -p2727"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Importar base de datos
+        run: mysql -h 127.0.0.1 -P 3306 -uroot -p2727 gestionaerolinea < src/test/resources/usuarios_pruebas.sql
+
+      - name: Ejecutar pruebas JUnit
+        env:
+          DB_URL: jdbc:mysql://127.0.0.1:3306/gestionaerolinea
+          DB_USER: root
+          DB_PASSWORD: 2727
+        run: mvn -B test
